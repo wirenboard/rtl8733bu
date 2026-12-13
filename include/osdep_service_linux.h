@@ -788,4 +788,23 @@ extern struct net_device *rtw_alloc_etherdev(int sizeof_priv);
 	dma_set_coherent_mask(&(pcidev)->dev, mask)
 #endif
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 2, 0))
+/*
+ * strncpy() was removed from the kernel in 7.2. The vendor code relies on
+ * its exact semantics (no NUL termination when src is too long, zero
+ * padding), so provide an equivalent instead of converting every call site.
+ */
+static inline char *rtw_strncpy(char *dst, const char *src, size_t n)
+{
+	size_t i;
+
+	for (i = 0; i < n && src[i]; i++)
+		dst[i] = src[i];
+	for (; i < n; i++)
+		dst[i] = '\0';
+	return dst;
+}
+#define strncpy rtw_strncpy
+#endif
+
 #endif /* __OSDEP_LINUX_SERVICE_H_ */
